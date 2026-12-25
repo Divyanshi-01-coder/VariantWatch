@@ -221,3 +221,19 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Python environment
+venv/
+__pycache__/
+*.py[cod]
+
+# Private configuration
+.env
+
+# Project data
+data/raw/
+data/processed/
+*.db
+
+# Mac files
+.DS_Store
