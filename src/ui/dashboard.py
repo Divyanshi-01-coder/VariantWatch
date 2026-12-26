@@ -1,4 +1,4 @@
-
+import os
 import streamlit as st
 import sqlite3
 import pandas as pd
@@ -119,3 +119,45 @@ st.caption(
     "Data source: ClinVar. This dashboard displays database "
     "evidence and does not provide clinical diagnoses."
 )
+
+st.header("Prioritized Variant Alerts")
+
+priority_file = "data/processed/prioritized_alerts.csv"
+
+if os.path.exists(priority_file):
+
+    priority_df = pd.read_csv(priority_file)
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric(
+        "High Priority",
+        len(priority_df[priority_df["priority"] == "High"])
+    )
+
+    col2.metric(
+        "Review Required",
+        len(priority_df[priority_df["priority"] == "Review Required"])
+    )
+
+    col3.metric(
+        "Other Changes",
+        len(priority_df[priority_df["priority"] == "Other"])
+    )
+
+    selected_priority = st.selectbox(
+        "Filter by Priority",
+        ["All", "High", "Review Required", "Other"]
+    )
+
+    if selected_priority != "All":
+        priority_df = priority_df[
+            priority_df["priority"] == selected_priority
+        ]
+
+    st.dataframe(priority_df, use_container_width=True)
+
+else:
+    st.warning("Prioritized alerts file not found.")
+
+
