@@ -3,6 +3,10 @@ import streamlit as st
 import sqlite3
 import pandas as pd
 import plotly.express as px
+from pathlib import Path as FilePath
+import sys
+sys.path.insert(0, str(FilePath(__file__).resolve().parents[2]))
+from src.rules.vus_tracker import get_vus_variants
 
 DB_FILE = "variantwatch_v2.db"
 
@@ -36,12 +40,13 @@ df = load_data()
 
 # Summary statistics
 total = len(df)
-vus = len(df[df["clinical_significance"] == "Uncertain significance"])
+vus_df = get_vus_variants()
+vus = len(vus_df)
 genes = df["gene_symbol"].nunique()
 
 col1, col2, col3 = st.columns(3)
 col1.metric("Total Records", f"{total:,}")
-col2.metric("VUS Records", f"{vus:,}")
+col2.metric("Latest Snapshot VUS", f"{vus:,}")
 col3.metric("Gene Groups", genes)
 
 st.divider()
@@ -86,9 +91,7 @@ st.plotly_chart(fig2, use_container_width=True)
 # VUS records
 st.subheader("VUS Variant Explorer")
 
-vus_df = df[
-    df["clinical_significance"] == "Uncertain significance"
-]
+# VUS data comes from the latest snapshot tracker
 
 gene_options = ["All"] + sorted(
     vus_df["gene_symbol"].dropna().unique().tolist()
