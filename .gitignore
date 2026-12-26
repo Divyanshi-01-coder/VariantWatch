@@ -237,3 +237,4 @@ data/processed/
 
 # Mac files
 .DS_Store
+src/ui/dashboard_backup.py
