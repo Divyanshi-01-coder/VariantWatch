@@ -164,3 +164,107 @@ else:
     st.warning("Prioritized alerts file not found.")
 
 
+
+# Variant History & Evidence Explorer
+st.divider()
+st.header("Variant History & Evidence Explorer")
+st.caption("Explore historical ClinVar classification changes and linked review alerts.")
+
+history_file = "data/processed/classification_changes.csv"
+
+if os.path.exists(history_file):
+    history_df = pd.read_csv(history_file)
+
+    history_genes = ["All"] + sorted(
+        history_df["gene_symbol"].dropna().unique().tolist()
+    )
+
+    history_gene = st.selectbox(
+        "Select gene for history",
+        history_genes,
+        key="history_gene"
+    )
+
+    filtered_history = history_df.copy()
+
+    if history_gene != "All":
+        filtered_history = filtered_history[
+            filtered_history["gene_symbol"] == history_gene
+        ]
+
+    if not filtered_history.empty:
+        filtered_history["variant_label"] = (
+            filtered_history["variant_key"].astype(str)
+            + " | Variation ID: "
+            + filtered_history["variation_id"].astype(str)
+        )
+
+        variant_options = sorted(
+            filtered_history["variant_label"].unique().tolist()
+        )
+
+        selected_variant = st.selectbox(
+            "Search and select variant",
+            variant_options,
+            key="history_variant"
+        )
+
+        selected_history = filtered_history[
+            filtered_history["variant_label"] == selected_variant
+        ].sort_values("new_snapshot")
+
+        st.subheader("Classification History")
+
+        st.dataframe(
+            selected_history[
+                [
+                    "variant_key",
+                    "variation_id",
+                    "old_snapshot",
+                    "new_snapshot",
+                    "old_classification",
+                    "new_classification",
+                    "old_review_status",
+                    "new_review_status"
+                ]
+            ],
+            use_container_width=True,
+            hide_index=True
+        )
+
+        st.subheader("Linked Priority Alerts")
+
+        priority_file = "data/processed/prioritized_alerts.csv"
+
+        if os.path.exists(priority_file):
+            all_alerts = pd.read_csv(priority_file)
+
+            linked_alerts = all_alerts[
+                (all_alerts["variant_key"] == selected_history.iloc[0]["variant_key"])
+                & (
+                    all_alerts["variation_id"].astype(str)
+                    == str(selected_history.iloc[0]["variation_id"])
+                )
+            ]
+
+            if not linked_alerts.empty:
+                st.dataframe(
+                    linked_alerts,
+                    use_container_width=True,
+                    hide_index=True
+                )
+            else:
+                st.info("No prioritized alert found for this variant.")
+        else:
+            st.warning("Priority alerts file not found.")
+
+    else:
+        st.info("No classification history found for this gene.")
+
+else:
+    st.warning("Classification history file not found.")
+
+st.caption(
+    "Historical ClinVar differences are database observations, "
+    "not independently confirmed clinical reclassifications."
+)
