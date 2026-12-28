@@ -1,0 +1,32 @@
+{
+  "from_snapshot": "2021-01",
+  "to_snapshot": "latest",
+  "total_baseline_vus_matched": 33554,
+  "total_reclassified": 12279,
+  "reclassified_pct": 36.59,
+  "outcome_counts": {
+    "VUS": 21275,
+    "Conflicting": 11147,
+    "Benign": 731,
+    "Pathogenic": 401
+  },
+  "alert_counts": {
+    "NO_CHANGE": 21275,
+    "CONFLICT": 11147,
+    "DOWNGRADE": 731,
+    "UPGRADE": 401
+  },
+  "top_genes_reclassified": {
+    "BRCA2": 3607,
+    "BRCA1": 1916,
+    "MSH2": 1002,
+    "ATM": 883,
+    "MSH6": 870,
+    "PALB2": 491,
+    "APC": 483,
+    "MUTYH": 458,
+    "TP53": 382,
+    "PMS2": 336
+  },
+  "used_population_freq": true
+}
